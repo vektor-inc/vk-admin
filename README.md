@@ -25,6 +25,8 @@ VkAdmin::init();
 
 ## Change log
 
+[ Dev Environment ] Updated Node.js for development and CI to 24.24.0, the December 2026 security release.
+
 == 0.8.3 ==
 [ Spec Change ] The Vektor,Inc. logo shown at the bottom of the banners on the dashboard widget and the admin settings pages now uses the new logo image.
 [ Dev Environment ] Added `.wp-env.override.json` to .gitignore so that a local wp-env port setting is not committed by mistake.
