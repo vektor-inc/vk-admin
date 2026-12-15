@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -19,14 +19,28 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  phpunit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           coverage: none
           tools: composer:v2
+      - name: Install locked PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Check PHP dependency requirements
+        run: composer check-platform-reqs
+      - name: Check the locked wp-env CLI
+        run: npx --no-install wp-env --version
       - name: Start the WordPress test environment
+        id: wordpress
         run: |
-          npm install --no-save @wordpress/env@12.3.0
           cat > .wp-env.override.json <<'JSON'
           {
             "core": "WordPress/WordPress#6.9",
@@ -35,5 +49,11 @@ jobs:
             "testsPort": 9301
           }
           JSON
-          npx @wordpress/env start
-      - run: npm run phpunit
+          npx --no-install wp-env start --debug
+      - name: Check the PHPUnit runtime
+        run: npx --no-install wp-env run tests-cli --env-cwd=wp-content/plugins/vk-admin vendor/bin/phpunit --version
+      - name: Run PHPUnit tests
+        run: npx --no-install wp-env run tests-cli --env-cwd=wp-content/plugins/vk-admin vendor/bin/phpunit -c phpunit.xml.dist --do-not-cache-result
+      - name: Stop the WordPress test environment
+        if: ${{ always() && steps.wordpress.outcome != 'skipped' }}
+        run: npx --no-install wp-env stop
