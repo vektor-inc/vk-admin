@@ -378,15 +378,20 @@ class VkAdminTest extends WP_UnitTestCase {
 				),
 			),
 			array(
-				'test_condition_name' => 'ExUnit の id 属性の引用符が閉じ誤りの li を渡す => id と class は残り、不正な属性だけ除かれる',
-				'conditions'          => array(
+				'test_condition_name'  => 'ExUnit の id 属性の引用符が閉じ誤りの li を渡す => 安全な li とリンクが残る',
+				'conditions'           => array(
 					'logo_html' => '',
 					'menu_html' => '<li id="btn_"vkExUnit_ga_options" class="vkExUnit_ga_options"><a href="#vkExUnit_ga_options">Google Analytics Settings</a></li>',
 					'layout'    => 'column_3',
 				),
-				'expected'            => array(
+				'expected'             => array(
 					'logo' => '',
 					'menu' => '<li id="btn_" class="vkExUnit_ga_options"><a href="#vkExUnit_ga_options">Google Analytics Settings</a></li>',
+				),
+				// 不正な属性の復旧方法は WordPress の版により異なるため、安全な出力の両形式を許容する.
+				'expected_alternative' => array(
+					'logo' => '',
+					'menu' => '<li><a href="#vkExUnit_ga_options">Google Analytics Settings</a></li>',
 				),
 			),
 			array(
@@ -429,7 +434,11 @@ class VkAdminTest extends WP_UnitTestCase {
 				'menu' => isset( $menu_matches[1] ) ? $menu_matches[1] : null,
 			);
 
-			$this->assertSame( $case['expected'], $actual, $case['test_condition_name'] );
+			if ( isset( $case['expected_alternative'] ) ) {
+				$this->assertTrue( in_array( $actual, array( $case['expected'], $case['expected_alternative'] ), true ), $case['test_condition_name'] );
+			} else {
+				$this->assertSame( $case['expected'], $actual, $case['test_condition_name'] );
+			}
 		}
 	}
 }
