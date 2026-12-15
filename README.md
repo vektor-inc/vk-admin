@@ -25,6 +25,8 @@ VkAdmin::init();
 
 ## Change log
 
+[ Dev Environment ] Updated Node.js from 24.22.1 to 24.24.0 and added GitHub Actions checks for the build and PHPUnit tests.
+
 == 0.8.3 ==
 [ Spec Change ] The Vektor,Inc. logo shown at the bottom of the banners on the dashboard widget and the admin settings pages now uses the new logo image.
 [ Dev Environment ] Added `.wp-env.override.json` to .gitignore so that a local wp-env port setting is not committed by mistake.
