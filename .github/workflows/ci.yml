@@ -17,7 +17,19 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm ci
-      - run: npm run build
+      - name: Build and verify committed CSS
+        run: |
+          # 古い CSS が残ってビルド失敗を見逃すことを防ぐ。
+          find src/assets/css -type f -name '*.css' -delete
+          npm run build
+          test -f src/assets/css/customize-and-widget.css
+          test -f src/assets/css/vk_admin.css
+          git diff --exit-code -- 'src/assets/css/*.css'
+          untracked_css=$(git ls-files --others -- 'src/assets/css/*.css')
+          if [ -n "$untracked_css" ]; then
+            printf 'Unexpected generated CSS:\n%s\n' "$untracked_css"
+            exit 1
+          fi
 
   phpunit:
     runs-on: ubuntu-24.04
